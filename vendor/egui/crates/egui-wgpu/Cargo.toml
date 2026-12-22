@@ -57,6 +57,11 @@ fragile-send-sync-non-atomic-wasm = ["wgpu/fragile-send-sync-non-atomic-wasm"]
 ## SolidCraft: it also anchors the Metal layer's contents to the window's top left while resizing.
 macos-window-resize-jitter-fix = ["wgpu/metal", "dep:objc2-quartz-core"]
 
+## Lets egui present above the child windows of its window on Windows,
+## see `WgpuConfiguration::present_above_child_windows`.
+## This requires the `wgpu/dx12` backend. It does nothing on other platforms.
+windows-present-above-child-windows = ["dep:windows", "wgpu/dx12"]
+
 [dependencies]
 epaint = { workspace = true, default-features = false, features = ["bytemuck"] }
 
@@ -68,7 +73,7 @@ profiling.workspace = true
 thiserror.workspace = true
 type-map.workspace = true
 web-time.workspace = true
-wgpu = { workspace = true, features = ["wgsl"] }
+wgpu = { workspace = true, features = ["wgsl", "web"] }
 
 # Optional dependencies:
 
@@ -78,3 +83,10 @@ winit = { workspace = true, optional = true, default-features = false }
 # SolidCraft: the layer gravity of `set_live_resize_presentation`.
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2-quartz-core = { workspace = true, optional = true, features = ["std", "CALayer", "CAMetalLayer"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { workspace = true, optional = true, features = [
+  "Win32_Foundation",
+  "Win32_Graphics_DirectComposition",
+  "Win32_System_LibraryLoader",
+] }
